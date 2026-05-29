@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>E-commerce Express</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      /* Ocultar barra de scroll en filtros rápidos para estética móvil */
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-gray-50 text-gray-900 font-sans antialiased selection:bg-emerald-500 selection:text-white"
+  >
+    <header
+      class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-gray-100"
+    >
+      <div
+        class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between"
+      >
+        <h1
+          id="store-title"
+          class="text-xl font-black tracking-tight text-emerald-600"
+        >
+          Store
+        </h1>
+        <span
+          class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1"
+        >
+          <span
+            class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"
+          ></span>
+          Online
+        </span>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-6 space-y-8">
+      <section class="text-center py-4 space-y-2">
+        <span
+          class="text-xs font-bold uppercase tracking-widest text-emerald-600 bg-emerald-50 px-3 py-1 rounded-md"
+          >Productos Destacados</span
+        >
+        <h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">
+          Catálogo Express
+        </h2>
+        <p class="text-gray-500 max-w-md mx-auto text-sm sm:text-base">
+          Elegí lo que te gusta y compralo al instante directamente por WhatsApp
+          sin intermediarios.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-xs font-bold uppercase text-gray-400 tracking-wider">
+          Filtros Rápidos
+        </h3>
+        <div
+          id="filters-container"
+          class="flex gap-2 overflow-x-auto pb-2 no-scrollbar snap-x snap-mandatory"
+        ></div>
+      </section>
+
+      <section class="space-y-3">
+        <div class="flex justify-between items-center">
+          <h3 class="text-xs font-bold uppercase text-gray-400 tracking-wider">
+            Nuestra Galería
+          </h3>
+          <span id="product-count" class="text-xs text-gray-400"></span>
+        </div>
+        <div
+          id="gallery-container"
+          class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        ></div>
+      </section>
+    </main>
+
+    <div
+      id="checkout-modal"
+      class="fixed inset-0 z-50 bg-black/50 opacity-0 pointer-events-none transition-opacity duration-300 flex items-end justify-center"
+    >
+      <div
+        id="modal-sheet"
+        class="bg-white w-full max-w-md rounded-t-2xl p-6 space-y-6 transform translate-y-full transition-transform duration-300 shadow-2xl"
+      >
+        <div class="w-12 h-1 bg-gray-200 rounded-full mx-auto -mt-2 mb-2"></div>
+
+        <div class="flex justify-between items-start">
+          <div>
+            <span
+              id="modal-product-category"
+              class="text-xs text-emerald-600 font-bold uppercase tracking-wider"
+              >Categoría</span
+            >
+            <h4
+              id="modal-product-name"
+              class="text-xl font-bold text-gray-900 mt-0.5"
+            >
+              Nombre del Producto
+            </h4>
+          </div>
+          <button
+            onclick="closeCheckout()"
+            class="text-gray-400 hover:text-gray-600 p-1 bg-gray-100 rounded-full text-sm font-bold w-7 h-7 flex items-center justify-center"
+          >
+            ✕
+          </button>
+        </div>
+
+        <p
+          id="modal-product-desc"
+          class="text-sm text-gray-500 leading-relaxed"
+        >
+          Descripción detallada...
+        </p>
+
+        <div
+          class="flex items-center justify-between border-y border-gray-100 py-4"
+        >
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-gray-400 uppercase"
+              >Cantidad</label
+            >
+            <div
+              class="flex items-center gap-3 border border-gray-200 rounded-lg p-1 bg-gray-50"
+            >
+              <button
+                onclick="updateQty(-1)"
+                class="w-8 h-8 rounded bg-white border border-gray-200 font-bold shadow-sm active:bg-gray-100"
+              >
+                -
+              </button>
+              <span id="modal-qty" class="font-bold w-6 text-center text-sm"
+                >1</span
+              >
+              <button
+                onclick="updateQty(1)"
+                class="w-8 h-8 rounded bg-white border border-gray-200 font-bold shadow-sm active:bg-gray-100"
+              >
+                +
+              </button>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="text-xs font-semibold text-gray-400 uppercase block"
+              >Total Estimado</span
+            >
+            <span id="modal-total" class="text-2xl font-black text-emerald-600"
+              >$0.00</span
+            >
+          </div>
+        </div>
+
+        <button
+          onclick="confirmOrder()"
+          class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold py-4 px-6 rounded-xl shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-3 transition-all"
+        >
+          <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+            <path
+              d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397 0 11.948 0c3.179.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.239 3.482 8.42-.003 6.557-5.338 11.907-11.897 11.907-2.01-.001-3.986-.511-5.747-1.483L0 24zm5.835-4.117c1.661.987 3.524 1.507 5.429 1.508 5.519 0 10.01-4.494 10.013-10.021a9.92 9.92 0 0 0-2.924-7.086 9.921 9.921 0 0 0-7.094-2.919c-5.524 0-10.017 4.496-10.02 10.022a10.042 10.042 0 0 0 1.538 5.271l-.991 3.616 3.703-.971zm11.367-7.793c-.302-.151-1.787-.882-2.063-.982-.277-.1-.478-.151-.68.151-.202.302-.782.982-.958 1.183-.176.202-.352.227-.655.076-1.2-.6-2.156-1.03-2.997-2.47-.221-.38.221-.353.633-1.176.075-.151.038-.284-.019-.396-.057-.111-.477-1.149-.654-1.576-.172-.415-.347-.359-.477-.365l-.408-.008c-.141 0-.368.053-.56.26-.192.207-.732.716-.732 1.747 0 1.032.75 2.029.855 2.169.105.14 1.474 2.249 3.569 3.15.498.215.886.343 1.19.439.5.158.955.136 1.314.083.4-.059 1.226-.501 1.397-.984.171-.483.171-.897.121-.983-.05-.084-.188-.134-.49-.285z"
+            />
+          </svg>
+          Confirmar Pedido por WhatsApp
+        </button>
+      </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script>
+      let currentProduct = null;
+      let currentQty = 1;
+
+      // Inicializar App
+      document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("store-title").innerText = CONFIG.storeName;
+        setupFilters();
+        renderGallery("Todos");
+      });
+
+      // Configurar sección Filtros Rápidos
+      function setupFilters() {
+        const container = document.getElementById("filters-container");
+        const categories = [
+          "Todos",
+          ...new Set(CONFIG.products.map((p) => p.category)),
+        ];
+
+        container.innerHTML = categories
+          .map(
+            (cat, idx) => `
+        <button onclick="filterCategory(this, '${cat}')" class="snap-center shrink-0 px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 ${idx === 0 ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/10" : "bg-white text-gray-600 hover:bg-gray-100"}">
+          ${cat}
+        </button>
+      `,
+          )
+          .join("");
+      }
+
+      // Filtrado de productos con actualización estética del botón activo
+      function filterCategory(btn, category) {
+        const buttons = document.querySelectorAll("#filters-container button");
+        buttons.forEach(
+          (b) =>
+            (b.className =
+              "snap-center shrink-0 px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 bg-white text-gray-600 hover:bg-gray-100"),
+        );
+
+        btn.className =
+          "snap-center shrink-0 px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 bg-emerald-600 text-white shadow-md shadow-emerald-600/10";
+        renderGallery(category);
+      }
+
+      // Inyectar Galería Interactiva
+      function renderGallery(category) {
+        const container = document.getElementById("gallery-container");
+        const filtered =
+          category === "Todos"
+            ? CONFIG.products
+            : CONFIG.products.filter((p) => p.category === category);
+
+        document.getElementById("product-count").innerText =
+          `${filtered.length} productos`;
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<p class="col-span-full text-center py-12 text-gray-400 text-sm">No hay productos en esta categoría.</p>`;
+          return;
+        }
+
+        container.innerHTML = filtered
+          .map(
+            (product) => `
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col group hover:shadow-md transition-shadow duration-300">
+          <div class="relative pt-[80%] bg-gray-100 overflow-hidden">
+            <img class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="${product.image}" alt="${product.name}" loading="lazy">
+            ${product.isStar ? `<span class="absolute top-3 left-3 bg-amber-500 text-white text-[10px] font-black uppercase px-2 py-0.5 rounded shadow-sm">★ Producto Estrella</span>` : ""}
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between space-y-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">${product.category}</span>
+              <h4 class="font-bold text-gray-900 mt-0.5 text-base line-clamp-1">${product.name}</h4>
+              <p class="text-xs text-gray-500 mt-1 line-clamp-2">${product.description}</p>
+            </div>
+            <div class="pt-2 flex items-center justify-between gap-2">
+              <span class="text-xl font-black text-gray-900">${CONFIG.currency}${product.price.toLocaleString("es-AR")}</span>
+              <button onclick="openCheckout(${product.id})" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs py-2.5 px-4 rounded-xl transition-colors active:scale-[0.97]">
+                Comprar
+              </button>
+            </div>
+          </div>
+        </div>
+      `,
+          )
+          .join("");
+      }
+
+      // Abrir Checkout Directo (Modal)
+      function openCheckout(id) {
+        currentProduct = CONFIG.products.find((p) => p.id === id);
+        currentQty = 1;
+
+        document.getElementById("modal-product-category").innerText =
+          currentProduct.category;
+        document.getElementById("modal-product-name").innerText =
+          currentProduct.name;
+        document.getElementById("modal-product-desc").innerText =
+          currentProduct.description;
+
+        updateModalDOM();
+
+        const modal = document.getElementById("checkout-modal");
+        const sheet = document.getElementById("modal-sheet");
+
+        modal.classList.remove("pointer-events-none", "opacity-0");
+        sheet.classList.remove("translate-y-full");
+      }
+
+      // Cerrar Checkout
+      function closeCheckout() {
+        const modal = document.getElementById("checkout-modal");
+        const sheet = document.getElementById("modal-sheet");
+
+        modal.classList.add("opacity-0", "pointer-events-none");
+        sheet.classList.add("translate-y-full");
+      }
+
+      // Gestionar cantidad en modal
+      function updateQty(value) {
+        if (currentQty + value < 1) return;
+        currentQty += value;
+        updateModalDOM();
+      }
+
+      // Sincronizar el DOM del modal
+      function updateModalDOM() {
+        document.getElementById("modal-qty").innerText = currentQty;
+        const total = currentProduct.price * currentQty;
+        document.getElementById("modal-total").innerText =
+          `${CONFIG.currency}${total.toLocaleString("es-AR")}`;
+      }
+
+      // Generar redirección directa a WhatsApp
+      function confirmOrder() {
+        const total = currentProduct.price * currentQty;
+        const message =
+          `¡Hola! Me interesa comprar:\n\n` +
+          `📦 *Producto:* ${currentProduct.name}\n` +
+          `🔢 *Cantidad:* ${currentQty}\n` +
+          `💰 *Total Estimado:* ${CONFIG.currency}${total.toLocaleString("es-AR")}\n\n` +
+          `Por favor, confirmame la disponibilidad del stock. ¡Gracias!`;
+
+        const encodedText = encodeURIComponent(message);
+        const whatsappUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodedText}`;
+
+        window.open(whatsappUrl, "_blank");
+        closeCheckout();
+      }
+
+      // Cerrar modal si se cliquea fuera de la tarjeta
+      document
+        .getElementById("checkout-modal")
+        .addEventListener("click", (e) => {
+          if (e.target === document.getElementById("checkout-modal"))
+            closeCheckout();
+        });
+    </script>
+  </body>
+</html>
